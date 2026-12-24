@@ -1,0 +1,19 @@
+Ask your AI game creator to export the game for ArcadeBridge.
+
+Create a local two-player, deterministic browser game. Include an ArcadeBridge export containing one JSON object:
+{"schema":"arcadebridge-js-game-v1","title":"Your original game title","source":"...JavaScript adapter source..."}
+
+The source must define three synchronous, pure functions:
+initialState() -> JSON-serializable state.
+step(state, player1, player2) -> complete updated JSON-serializable state.
+render(state) -> array of [x,y,width,height,0xRRGGBB] filled rectangles in a 512 x 288 playfield. Maximum 256 rectangles, all in bounds.
+
+Inputs are independent 8-bit game-controller masks: LEFT=1 RIGHT=2 UP=4 DOWN=8 A=16 B=32 SELECT=64 START=128. Runs at 60 simulation steps per second. Complete state must fit 4092 UTF-8 bytes. All game state, including any seed, must be returned; no global mutations across calls, timers, wall-clock time or Math.random. No network, browser DOM, external assets, audio, native functions, dynamic imports or async tasks. Use original graphics and content only. Rendering must be side-effect-free. Integer arithmetic or fixed-point is recommended.
+
+Save the JSON as arcadebridge-game.abjs (max 128 KB), OR embed exactly one inert block in your self-contained HTML page:
+<script type="application/arcadebridge+json" id="arcadebridge-game">
+[the exact JSON object, escaped so it cannot close this script tag]
+</script>
+OR place arcadebridge-game.abjs at the top level of a web-game ZIP (preview limit 4 MB). ArcadeBridge reads ONLY the adapter; it never runs the surrounding HTML or other ZIP content. The adapter defines the gameplay and display inside ArcadeBridge, so ensure that the standalone web game and adapter implement the same rules. Export the same adapter file for both players.
+
+To play: each player chooses the same file on https://holdatllc.github.io/arcadebridge-play/, checks Prepare for online room instead, exchanges private invitation/response codes and presses Ready. Direct connectivity is required. This is an experimental compatibility format, not automatic conversion of arbitrary web games. 

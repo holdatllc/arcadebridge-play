@@ -35,3 +35,28 @@ body.theater .workspace{grid-template-columns:1fr}body.theater .play{order:0}bod
 [data-ps1-only][hidden]{display:none!important}
 .invite-status{color:var(--accent);font-size:12px;line-height:1.5;overflow-wrap:anywhere;border-left:2px solid var(--accent);padding:8px 10px;background:#101e29;border-radius:5px}.invite-status[data-warning=true]{color:#ffbc91;border-left-color:#ffbc91}#joinGuide{color:#c2d4e0;font-size:12px;line-height:1.4}
 .quick-room{background:#142c2a;border:1px solid #375f56;border-radius:12px;padding:12px;margin:12px 0}.quick-room .primary{font-size:14px;text-align:center}.quick-room input#roomInvite{font:800 17px ui-monospace,monospace;color:var(--accent);text-align:center;letter-spacing:1px;padding:12px 4px}.room-copy-row{display:flex;gap:5px}.room-copy-row button{font-size:11px;min-width:0;flex:1;padding:9px}.room-disclosure{font-size:10px;line-height:1.4;margin:10px 0 0}.manual-room{border:1px solid var(--border);border-radius:10px;padding:10px;margin:12px 0;background:#101a25}.manual-room summary{font-size:12px;cursor:pointer;font-weight:650;color:#b7c7d5}.manual-room p{font-size:11px;line-height:1.4}#quickInviteBox[hidden],#previewOnly[hidden]{display:none!important}
+
+/* Phone controller lives inside the game display, including full screen. */
+.touchpad{display:none!important}
+@media(any-pointer:coarse){
+body.playing .touchpad{display:block!important;flex-shrink:0;margin:9px 0 4px;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.touch-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;gap:8px;color:var(--muted);padding:0 2px 7px}
+.touch-head b{color:var(--accent);letter-spacing:.8px}
+.touch-deck{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border:1px solid #314658;border-radius:14px;background:#0d1824}
+.touchpad .dpad{display:grid;grid-template-columns:repeat(3,clamp(32px,10vw,50px));grid-template-rows:repeat(3,clamp(32px,10vw,50px));gap:2px;touch-action:none}
+.touchpad .dpad button{width:100%;height:100%;border-radius:7px;border:1px solid #476274;background:#273b4b;font-size:20px;margin:0;padding:0}
+.touchpad .dpad button:first-child{grid-column:2;grid-row:1}
+.touchpad .dpad button:nth-child(2){grid-column:1;grid-row:2}
+.touchpad .dpad-center{grid-column:2;grid-row:2;background:#273b4b;border-radius:10px}
+.touchpad .dpad button:nth-child(4){grid-column:3;grid-row:2}
+.touchpad .dpad button:nth-child(5){grid-column:2;grid-row:3}
+.touchpad .actionpad{display:grid;grid-template-columns:repeat(2,clamp(42px,13vw,60px));gap:5px}
+.touchpad .actionpad button{width:100%;height:clamp(34px,10vw,52px);border-radius:15px;font-size:17px;padding:2px;background:#243c52;border:1px solid #4c687a}
+.touchpad .actionpad button[data-control]{height:30px;border-radius:8px;font-size:9px}
+.touchpad button[aria-pressed=true]{background:var(--accent)!important;color:#092318;border-color:var(--accent)}
+body.playing .screen{min-height:0;aspect-ratio:16/10;height:auto}
+#monitor:fullscreen .screen,#monitor:-webkit-full-screen .screen,#monitor.fullscreen-fallback .screen{flex:1;aspect-ratio:auto;height:auto;min-height:0}
+#monitor:fullscreen,#monitor.fullscreen-fallback{padding:8px;overflow:auto}
+@media(max-width:520px){body.playing .monitor{padding:9px}body.playing .monitor-top{gap:5px}.touch-head span{font-size:8px}.touch-deck{padding:5px}.monitor-actions{gap:4px}.monitor-bottom{font-size:9px}}
+@media(orientation:landscape) and (max-height:520px){#monitor:fullscreen,#monitor.fullscreen-fallback{display:grid;grid-template-columns:1fr 210px;grid-template-rows:auto 1fr auto;gap:6px}#monitor:fullscreen .monitor-top,#monitor.fullscreen-fallback .monitor-top{grid-column:1/-1}#monitor:fullscreen .screen,#monitor.fullscreen-fallback .screen{height:100%;width:100%}#monitor:fullscreen .touchpad,#monitor.fullscreen-fallback .touchpad{margin:0;align-self:center}.touchpad .touch-head span{display:none}.touchpad .touch-deck{flex-direction:column}.touchpad .dpad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px)}.touchpad .actionpad{grid-template-columns:repeat(3,50px);gap:3px}.touchpad .actionpad button{height:32px}#monitor:fullscreen .monitor-bottom,#monitor.fullscreen-fallback .monitor-bottom{grid-column:1/-1}}
+}

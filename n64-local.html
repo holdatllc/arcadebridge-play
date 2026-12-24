@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'">
+<title>ArcadeBridge — Nintendo 64 local preview</title>
+<link rel="stylesheet" href="./core/n64/local-player.css">
+</head>
+<body>
+<main>
+<header><a href="./index.html">← Back to ArcadeBridge</a><p class="eyebrow">ARCADEBRIDGE / LOCAL PLAY</p><h1>Nintendo 64 local preview</h1>
+<p>Choose your authorized Nintendo 64 game file and play on your device. Two local controllers are supported. This experimental preview is silent and does not offer online multiplayer or permanent saves yet. Individual game compatibility and speed still require testing.</p></header>
+<section class="controls">
+<label class="file">Choose local N64 ROM <input type="file" id="rom-file" accept=".z64,.n64,.v64"></label>
+<button id="demo">Try controller demo</button>
+<button id="run" disabled>Play</button><button id="step" disabled hidden>Step one frame</button>
+</section>
+<p id="status" role="status">Choose a game file or try the free controller demo.</p><p id="errors" role="alert"></p>
+<canvas id="display" width="640" height="480" tabindex="0" aria-label="Nintendo 64 rendered video"></canvas>
+<p><output id="frame-count" hidden>0</output><span id="pads">Two keyboard maps available</span> · <strong>Silent</strong></p>
+<div class="grid">
+<section><h2>Player 1</h2><p>Analog: arrow keys<br>A: X · B: Z · Z trigger: C · Start: Enter<br>D-pad: W A S D · L/R: Q / E · C-buttons: I J K L</p></section>
+<section><h2>Player 2</h2><p>Analog: T F G H<br>A: N · B: M · Z trigger: comma · Start: Space<br>D-pad: numpad 8 4 2 6 · L/R: U / O · C-buttons: 8 4 5 6</p></section>
+</div>
+<p>Up to two standard gamepads mapped by index. In the original controller demo, hold A on Player 1 to change the left field; Player 2 changes the right field. This is a free controller practice demo. Online play and game saves are coming later.</p>
+<p><a href="./core/n64/LICENSE.txt">n64js MIT license</a></p>
+</main>
+<script type="module" src="./core/n64/local-player.mjs"></script>
+</body></html>

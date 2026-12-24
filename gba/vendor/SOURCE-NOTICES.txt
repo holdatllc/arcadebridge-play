@@ -1,0 +1,5 @@
+GBA browser player: uses @gba-kit/gba-emulator, @gba-kit/arm-emulator and @gba-kit/debug-info v0.9.0, supplied upstream under MIT, preserved in adjacent notices.
+Exact preferred source: https://github.com/macabeus/gba-kit/tree/57b5c1de77ab594fe88ba6f3e9b718ae4d641480
+Corresponding exact npm packages: https://www.npmjs.com/package/@gba-kit/gba-emulator/v/0.9.0 ; https://www.npmjs.com/package/@gba-kit/arm-emulator/v/0.9.0 ; https://www.npmjs.com/package/@gba-kit/debug-info/v/0.9.0.
+The upstream replacement BIOS code references mGBA's hle-bios.s design. mGBA copyright Jeffrey Pfau and contributors; MPL 2.0 notice preserved here. Urgent commercial licensing review recommended for source provenance. Original referenced source: https://github.com/mgba-emu/mgba/blob/master/src/gba/hle-bios.s ; license adjacent.
+The GBA emulator is a separate local-only third-party runtime. ArcadeBridge proprietary multiplayer engine is not linked to or included in this standalone GBA runtime. No original Nintendo firmware dump or game ROM is included.

@@ -3,7 +3,7 @@ import {label,peerId,token,digits,startPeer,send,close,destroy,drawQR,modes} fro
 const $=id=>document.getElementById('cs-'+id)
 const online=!!document.querySelector('#bellwakeLobby')
 const phoneURL=new URL('pad.html',import.meta.url)
-const playURL=new URL('../crownstomp.html',import.meta.url)
+const playURL=new URL('../crownstomp.html?v=9',import.meta.url)
 const shell=document.createElement('template')
 shell.innerHTML=`
 <button id="cs-controls" type="button" title="Controllers (F2)" aria-label="Controllers" aria-haspopup="dialog" aria-keyshortcuts="F2">
@@ -33,7 +33,7 @@ shell.innerHTML=`
 <section id="cs-mobile" hidden><p class="cs-copy">Scan to play directly on your phone. Turn sideways for the full game and touch controls.</p>
 <div class="cs-grid"><canvas class="cs-qr" id="cs-playqr" hidden aria-label="Play Crownstomp on this phone"></canvas>
 <div><a class="cs-link" id="cs-direct" target="_blank" rel="noopener noreferrer">Play solo on phone</a><p class="cs-sub">Your browser saves progress on that device. To add an iPhone icon, open Safari’s Share menu and choose Add to Home Screen.</p></div></div></section>
-<div class="cs-line cs-footer"><a class="cs-link" href="./index.html">Arcade home</a><a class="cs-link" href="./crownstomp-online.html">Online lobby</a><span class="cs-sub"><kbd>F2</kbd> Controls</span></div>
+<div class="cs-line cs-footer"><a class="cs-link" href="./index.html">Arcade home</a><a class="cs-link" href="./crownstomp-online.html?v=9">Online lobby</a><span class="cs-sub"><kbd>F2</kbd> Controls</span></div>
 </dialog>`
 document.body.append(shell.content)
 const dialog=$('dialog'),button=$('controls')

@@ -175,10 +175,10 @@ html.bw-wide #game{aspect-ratio:auto;box-shadow:none}
 @media (orientation:portrait){#bw-full{display:none}}
 
 </style>
-<link rel="manifest" href="./crownstomp/game.webmanifest">
-<link rel="stylesheet" href="./crownstomp/controller.css?v=10">
-<link rel="stylesheet" href="./crownstomp/physical.css?v=10">
-<script type="module" src="./crownstomp/controller.mjs?v=10"></script>
+<link rel="manifest" href="./crownstomp/game.webmanifest?v=11">
+<link rel="stylesheet" href="./crownstomp/controller.css?v=11">
+<link rel="stylesheet" href="./crownstomp/physical.css?v=11">
+<script type="module" src="./crownstomp/controller.mjs?v=11"></script>
 </head>
 <body>
 <div id="bw-land" hidden aria-hidden="true"></div>
@@ -2199,7 +2199,7 @@ function crownTitle(c,x,y,w,h){
    <p>All the dots, initials and medals on this file will be lost.</p>
    <div class="row"><button id="eraseCancel">Keep save</button><button id="eraseOK">Erase file</button></div>
  </div>
- <a id="online" hidden href="./crownstomp-online.html?v=10">Online Multiplayer</a>
+ <a id="online" hidden href="./crownstomp-online.html?v=11">Online Multiplayer</a>
 </dialog>
 <button type="button" id="bw-full" hidden aria-label="Full screen" tabindex="-1">
 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
@@ -19834,7 +19834,14 @@ async function startAdventure(){
  }
  const touch=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0;
  const accent=soloAccents();
- let title=stompPerformance(),armed=true,practice=null,coverClock=0;
+ // The launch story is local to this document. Never mark it seen in a
+ // campaign slot, and never restart it on visibility changes or a resume.
+ let launchStory=true,title=null,armed=false,practice=null,coverClock=0;
+ function showTitle(){
+  launchStory=false;title=stompPerformance();armed=true;coverClock=0;
+  session.reel=0;session.help=0;session.heldPad=true;
+  input.release();accent.clear();dirty=true;prev=null;acc=0
+ }
  // The single practice encounter uses the real land-one guard, with no
  // campaign rewards or stage selector. All state is thrown away on exit.
  function firstGate(home){
@@ -19851,14 +19858,15 @@ async function startAdventure(){
   input.release();accent.clear();dirty=true;prev=null;acc=0
  }
  function exitScene(){
-  session.state=practice.home;practice=null;session.heldPad=true;
-  title=stompPerformance();armed=true;session.reel=0;session.help=0;
-  input.release();accent.clear();dirty=true;prev=null;acc=0
+  session.state=practice.home;practice=null;showTitle()
  }
  const session={
   inspect:-1,reel:0,sound:false,state:opened.s,modal:false,guideTime:0,help:0,heldPad:false,hover:[-30,-30],style:touch?'touch':'local',touch,muted:false,
   tip,unlock(){if(renderer.unlock()&&!this.sound){this.sound=true;dirty=true}},
   endIntro(mask=0){
+   // Only the automatic opening lands on the title. Replaying the story
+   // and the practice reels keeps the normal route to the selected map.
+   if(launchStory){showTitle();return}
    title=null;this.reel=null;dirty=true;
    // Natural completion and Skip lead to the current map. A hero or
    // initials input goes straight to the corresponding selection instead.
@@ -19893,7 +19901,7 @@ async function startAdventure(){
    if(key==='intro'){input.release();title=null;this.reel=0;return}
    if(this.reel!=null){
     if(key==='pause'||key==='skip'){this.endIntro();return}
-    if(['files','help','gear'].includes(key)){title=null;this.reel=null}
+    if(['files','help','gear'].includes(key)){launchStory=false;title=null;this.reel=null}
    }
    if(key==='music'){
     if(this.state.m===1){if(this.state.t<0)return;this.state={...this.state,m:3,a:[0,0]};present()}
@@ -19920,6 +19928,7 @@ async function startAdventure(){
  let priorX=-22,priorY=-22,lastStyle='';
  function present(){
   const s=session.state;
+  document.documentElement.classList.toggle('bw-intro',session.reel!=null&&!title);
   screenView.apply(session);
   const thumb=phone.available&&session.style==='touch';
   phone.sync(s,thumb&&session.reel==null&&!session.modal&&!session.help);
@@ -19945,7 +19954,9 @@ async function startAdventure(){
     dirty=true;continue
    }
    if(session.reel!=null){
-    if(k||++session.reel>=1440)session.endIntro(k);
+    // Ignore stick drift at launch. A deliberate action or Skip advances
+    // one screen, even if that control stays down through the transition.
+    if((launchStory?(k&240):k)||++session.reel>=1440)session.endIntro(k);
     dirty=true;continue
    }
    if(session.help){if(session.help>=4&&!(++session.guideTime%2))dirty=true;continue;}

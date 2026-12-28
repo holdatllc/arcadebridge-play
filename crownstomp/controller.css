@@ -45,3 +45,6 @@
 @media(pointer:coarse){#cs-controls{display:none}}
 @media(max-width:830px){#cs-controls small{display:none}}
 @media(max-height:520px){#cs-dialog .cs-switch{margin:9px 0}#cs-dialog .cs-heading .cs-kicker{display:none}#cs-dialog .cs-qr{max-width:160px}#cs-dialog .cs-grid{grid-template-columns:160px 1fr;gap:14px}}
+
+/* Leave the story Skip button uncovered. F2 is still available. */
+.bw-intro #cs-controls:not(.cs-online){display:none}

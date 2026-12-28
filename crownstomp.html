@@ -176,6 +176,9 @@ html.bw-wide #game{aspect-ratio:auto;box-shadow:none}
 
 </style>
 <link rel="manifest" href="./crownstomp/game.webmanifest">
+<link rel="stylesheet" href="./crownstomp/controller.css?v=8">
+<link rel="stylesheet" href="./crownstomp/physical.css?v=8">
+<script type="module" src="./crownstomp/controller.mjs?v=8"></script>
 </head>
 <body>
 <div id="bw-land" hidden aria-hidden="true"></div>
@@ -19034,7 +19037,7 @@ function bellwakePads(options={}){
    const device=devices[pos];if(!device||device.connected===false)continue;
    const index=Number.isInteger(device.index)?device.index:pos;
    if(preference!==-2&&index!==preference)continue;
-   const learned=options.profile?.(device);
+   const learned=globalThis.crownPadProfile?.(device)||options.profile?.(device);
    if(!learned&&device.mapping!=='standard')continue;
    const key=index+'|'+(device.id||'')+'|'+(learned?'custom':'standard');
    const prev=active.get(key),axis=learned?0:axes(device,prev?.axis||0);
@@ -19051,7 +19054,7 @@ function bellwakePads(options={}){
    if(mode===1&&spin&&!aux&&!driving)mask&=~12;
    if(mode===1&&driving){
     if(b(4,'l'))mask|=64;if(b(5,'r'))mask|=32;
-    if(!learned){if(b(6,'lt'))mask=(mask&~4)|8;if(b(7,'rt'))mask|=16}
+    if(b(6,'lt'))mask=(mask&~4)|8;if(b(7,'rt'))mask|=16
    }
    if(aux)mask=(mask&~79)|aux;
    const held=mask|(bump<0?256:bump>0?512:0);
@@ -19239,7 +19242,9 @@ function controls(session){
  }
  function read(){
   const sample=poll(session.state.m);
-  let m=session.state.m,pad=sample.mask;
+  const remote=globalThis.crownControls?.read(session.reel!=null?'cover':session.help?'menu':onMap()?'map':session.state.m===0?'title':session.state.m===1?(session.state.kart?'kart':'play'):session.state.m===3?'pause':'menu')||0;
+  let m=session.state.m,pad=sample.mask|remote;
+  if(remote===80&&onMap())pad=80;
   // A fresh bumper by itself opens the map locker. Holding it across a
   // menu change, help panel or reconnect never creates a new shortcut.
   if(onMap()&&!session.help&&!sample.waiting&&sample.bump&&!pad&&
@@ -19272,7 +19277,7 @@ function controls(session){
   }
   else if(!m&&session.state.map)for(let v of keys.values())if(v===1||v===2)values.push(v);
   if(onMap()&&(pad===80||values.includes(80)))return 80;
-  return joinMasks(values,m,pad,pad&&sample.aux,!!session.state.kart)&(retryJump?239:255)
+  return joinMasks(values,m,pad,remote===72?72:pad&&sample.aux,!!session.state.kart)&(retryJump?239:255)
  }
  return {bind,read,poll,pulse,release,dispose(){for(let f of bindings)f();release()}}
 }
@@ -19636,7 +19641,7 @@ function bellwakePhone({canvas,unlock=()=>{},pause=()=>{},seat=0}){
  const solo=canvas.id==='game'&&!!canvas.closest('#frame');
  const guard={capture:true,passive:false};
  function preventGameZoom(e){
-  if(solo&&e.target?.closest?.('dialog,#bw-full'))return;
+  if(solo&&e.target?.closest?.('dialog,#bw-full,#cs-controls'))return;
   if(e.type==='touchmove'&&e.touches.length<2)return;
   if(e.cancelable)e.preventDefault()
  }
@@ -19838,6 +19843,8 @@ async function startAdventure(){
  };
  const input=controls(session);
  input.bind(window,canvas,renderer.pick);
+ window.addEventListener('cs-settings-open',()=>{input.release();session.unlock()});
+ window.addEventListener('cs-settings-close',()=>{input.release();prev=null;acc=0;dirty=true});
  const phone=session.mobilePad=bellwakePhone({canvas,unlock(){session.style='touch';session.unlock()},pause(){input.release();input.pulse(0,128)}});
  screenView.bind(session,input);
  const options=dialogs({session,renderer,input,files,loadFile,canvas,redraw(){prev=null;dirty=true}});
@@ -19852,7 +19859,7 @@ async function startAdventure(){
   session.dismiss=false;dirty=false;priorX=session.hover[0];priorY=session.hover[1];lastStyle=session.style
  }
  function frame(t){
-  if(session.modal||document.hidden){prev=null;acc=0;raf=requestAnimationFrame(frame);return}
+  if(session.modal||document.hidden||globalThis.crownControls?.blocked()){prev=null;acc=0;raf=requestAnimationFrame(frame);return}
   if(prev==null)prev=t;
   acc+=Math.min(100,Math.max(0,t-prev));prev=t;
   while(acc>=tick-.0001){

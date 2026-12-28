@@ -16,3 +16,5 @@
 .cs-pick a:focus-visible,.cs-row:focus-visible{outline:3px solid #ffc858;outline-offset:-3px}
 @media(max-width:920px){.hero:has(.cs-pick){display:grid;gap:23px;grid-template-columns:1fr}.cs-pick{min-width:0;max-width:580px}.cs-content{padding:12px 14px 15px}.cs-pick .cs-caption{margin-bottom:11px;font-size:12px}.cs-actions a{font-size:14px}}
 @media(max-width:360px){.cs-pick .cs-caption{font-size:11px}.cs-caption span{padding:0 2px}}
+
+@media(max-width:390px){main .screen{min-height:0}}

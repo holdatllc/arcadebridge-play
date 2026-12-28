@@ -1,0 +1,101 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--gold:#ffc95d;--mint:#53f3ce;--fg:#f2f6fc;--muted:#a8b5c5;--edge:clamp(16px,3vw,38px);--head:clamp(46px,13dvh,68px);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 50% 0,#212b37 0%,#121924 55%,#0b1018 100%);min-height:100vh;min-height:100dvh;padding:max(env(safe-area-inset-top),6px) max(env(safe-area-inset-right),var(--edge)) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),var(--edge));display:flex;flex-direction:column;overscroll-behavior:none}
+body::before{content:"";background-image:radial-gradient(#bdd8ff14 1px,transparent 1px);background-size:8px 8px;position:fixed;inset:0;pointer-events:none;z-index:-1}
+body[data-state=connected]{height:100vh;height:100dvh;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+button,input{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;padding:0;margin:0;border:none;outline-offset:4px}
+button{font-weight:750;touch-action:manipulation;background:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.6;pointer-events:none}
+.icons{position:absolute;width:0;height:0}
+header,.brand,.session,#signal,#connect,.utilities button{display:flex;align-items:center;gap:9px}
+header{flex:none;height:var(--head);justify-content:space-between;border-bottom:1px solid #e6f0ff16}
+.brand{letter-spacing:-.05em;font-size:clamp(14px,2.25vw,21px);gap:.45em;font-style:italic}
+.brand strong{font-weight:950}
+.brand svg{color:var(--gold);width:1.6em;height:1.6em}
+.session{gap:clamp(12px,2.5vw,28px)}
+#signal,#leave{font-size:13px;font-weight:600}
+#signal{color:var(--gold);gap:7px}
+#signal::before{content:"";width:7px;height:7px;background:currentColor;box-shadow:0 0 10px currentColor;border-radius:50%}
+[data-state=error] #signal,[data-state=error] #detail{color:#ff9686}
+[data-state=connected] #signal{color:var(--mint)}
+#leave{height:44px;color:#d7e0ec}
+#leave:active{color:#ff9686}
+main{flex:auto;display:grid;place-items:center;min-height:0}
+#pair{width:min(100%,358px);margin:auto;padding:22px 0;display:grid;gap:22px}
+.kicker,#mode{font-size:11px;text-transform:uppercase;font-weight:850;letter-spacing:.14em;color:var(--gold)}
+h1{margin:8px 0;font-size:clamp(28px,6vw,40px);line-height:1.02;letter-spacing:-.05em}
+p{margin:0;color:var(--muted);line-height:1.45;font-size:16px;overflow-wrap:anywhere}
+form{display:grid;gap:14px}
+#code,#connect{height:60px;width:100%;min-width:0;border-radius:16px}
+#code{font:700 clamp(21px,6vw,28px) ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.22em;padding-left:.22em;background:#090f18;border:1px solid #465262;color:var(--fg);caret-color:var(--mint)}
+#code::placeholder{color:#708197}
+#code:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #ffc95d22}
+#connect{justify-content:center;background:linear-gradient(#ffdb84,var(--gold));color:#251809;box-shadow:0 4px 0 #a36a1f,0 8px 18px #0004;font-size:18px}
+#connect:active{transform:translateY(3px);box-shadow:0 1px 0 #a36a1f}
+#waiting{display:flex;justify-content:center;align-items:center;gap:8px}
+#waiting i{width:12px;height:12px;background:var(--gold);border-radius:50%;animation:pulse 1s infinite alternate}
+#waiting i:nth-child(2){animation-delay:.24s}
+#waiting i:nth-child(3){animation-delay:.48s}
+@keyframes pulse{to{opacity:.18;transform:scale(.65)}}
+#deck{position:relative;width:100%;height:100%;container-type:size;touch-action:none}
+.direction,.utilities,.faces,#hint{position:absolute;display:flex;align-items:center;justify-content:center}
+.direction{left:0;width:39%;height:100%}
+#stick,.faces{width:min(100%,84cqh,340px);aspect-ratio:1}
+#stick{position:relative;touch-action:none;border-radius:50%;background:radial-gradient(#0b111b 0%,#0e1722 62%,#283443 71%);box-shadow:0 0 0 2px #080c12,0 2px 0 2px #516070,0 5px 22px #0007,inset 0 3px 8px #0008}
+#stick svg{position:absolute;width:14%;height:14%;color:#99aabd;left:43%;top:2%}
+#stick .e{transform:rotate(90deg);left:84%;top:43%}
+#stick .s{transform:rotate(180deg);top:84%}
+#stick .w{transform:rotate(270deg);left:2%;top:43%}
+#knob{position:absolute;inset:23%;background:linear-gradient(160deg,#475671,#202b39 64%);border:2px solid #586881;box-shadow:0 5px 0 #070b10,0 10px 18px #000b,inset 0 2px 3px #fff2;border-radius:50%;pointer-events:none}
+#knob::after{content:"";position:absolute;inset:11%;border-radius:50%;border:1px solid #a2b9da38;background:radial-gradient(circle at 70% 95%,#819bbe35,transparent 64%),radial-gradient(#0a101848 1px,transparent 1.6px);background-size:cover,7px 7px}
+#stick.pressed #knob{border-color:var(--mint)}
+#stick:not(.pressed) #knob{transition:transform 90ms ease-out}
+.utilities{left:39%;width:22%;height:100%;flex-direction:column;gap:clamp(9px,5cqh,20px)}
+.utilities button{justify-content:center;min-height:44px;padding:0 9px;min-width:min(90%,118px);font-size:clamp(12px,1.6cqw,16px);background:linear-gradient(#313e4f,#212c3a);border:1px solid #455365;border-radius:25px;box-shadow:0 3px 0 #090e18;gap:6px}
+.utilities button svg{width:1em}
+.utilities button.pressed{transform:translateY(2px);box-shadow:0 1px 0 #090e18;background:#111924;color:var(--gold)}
+.faces{display:grid;right:0;top:50%;transform:translateY(-50%);width:min(39%,84cqh,340px);right:max(0px,calc((39% - min(84cqh,340px))/2));grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6%}
+.faces button{touch-action:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;width:100%;height:100%;border-radius:50%;background:linear-gradient(155deg,#fff4 0%,transparent 66%),var(--face);color:#0c1420;box-shadow:0 5px 0 var(--rim),0 8px 0 3px #080e17,0 8px 20px #0009,inset 0 2px 2px #fff8;font-size:clamp(11px,min(2.06cqw,4.4cqh),18px);letter-spacing:-.035em;line-height:1.04;font-weight:850}
+.faces button.pressed{transform:translateY(4px);filter:brightness(.9);box-shadow:0 1px 0 var(--rim),0 4px 0 3px #080e17,inset 0 2px 5px #0004}
+.faces button svg{width:1.75em;height:1.75em;stroke-width:2.9}
+.faces span,.utilities span{pointer-events:none}
+#green{--face:#45e4c2;--rim:#087864}
+#gold{--face:#ffc452;--rim:#a05b12}
+#red{--face:#ff7866;--rim:#a52d32}
+#blue{--face:#89b5ff;--rim:#395eab}
+#hint{display:none}
+@media (max-width:500px){
+ .session{gap:12px}#signal,#leave{font-size:11px}.brand{font-size:13px}
+}
+@media (max-width:360px){
+ .brand{font-size:11px}.session{gap:8px}#signal,#leave{font-size:10px}
+}
+@media (orientation:portrait){
+ #deck{display:flex;flex-direction:column}
+ .direction,.faces{top:62%;transform:translateY(-50%);height:auto;width:46%;right:0}
+ .direction{left:1%}
+ .faces{width:49%;gap:7%}
+ .faces button{font-size:clamp(11px,3.15cqw,18px)}
+ .utilities{left:0;top:14%;width:100%;height:auto;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:16px}
+ .utilities button{font-size:14px;width:min(100%,140px)}
+ #mode{grid-column:span 2}
+ #hint{display:flex;width:100%;bottom:5%;font-size:13px;color:var(--muted)}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #pair{width:min(97%,720px);grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding-block:14px}
+ h1{font-size:clamp(23px,4.6vw,35px)}
+ p{font-size:14px}
+ #code,#connect{height:51px}
+ #code{font-size:clamp(17px,3vw,25px)}
+}
+@media (prefers-reduced-motion:reduce){#waiting i{animation:none}#stick:not(.pressed) #knob{transition:none}}
+#red{grid-area:1 / 1}
+#blue{grid-area:1 / 2}
+#gold{grid-area:2 / 1}
+#green{grid-area:2 / 2}
+#deck[data-mode=play] #blue span{max-width:4em}
+#deck[data-mode=pause] .faces{grid-template-rows:1fr 1fr}
+#deck[data-mode=pause] .faces button{transform:translateY(-55%)}
+#deck[data-mode=pause] .faces button.pressed{transform:translateY(-52%)}
+@media (orientation:portrait){.utilities button:has(+ [hidden]){grid-column:span 2}}

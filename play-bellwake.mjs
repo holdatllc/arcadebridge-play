@@ -70,7 +70,7 @@ function bellwakePads(options={}){
    const device=devices[pos];if(!device||device.connected===false)continue;
    const index=Number.isInteger(device.index)?device.index:pos;
    if(preference!==-2&&index!==preference)continue;
-   const learned=options.profile?.(device);
+   const learned=globalThis.crownPadProfile?.(device)||options.profile?.(device);
    if(!learned&&device.mapping!=='standard')continue;
    const key=index+'|'+(device.id||'')+'|'+(learned?'custom':'standard');
    const prev=active.get(key),axis=learned?0:axes(device,prev?.axis||0);
@@ -87,7 +87,7 @@ function bellwakePads(options={}){
    if(mode===1&&spin&&!aux&&!driving)mask&=~12;
    if(mode===1&&driving){
     if(b(4,'l'))mask|=64;if(b(5,'r'))mask|=32;
-    if(!learned){if(b(6,'lt'))mask=(mask&~4)|8;if(b(7,'rt'))mask|=16}
+    if(b(6,'lt'))mask=(mask&~4)|8;if(b(7,'rt'))mask|=16
    }
    if(aux)mask=(mask&~79)|aux;
    const held=mask|(bump<0?256:bump>0?512:0);
@@ -336,7 +336,7 @@ function bellwakePhone({canvas,unlock=()=>{},pause=()=>{},seat=0}){
 }
 function capacityThumb({canvas,meta,running,unlock,pause,latch,clearClassic}){
   const landscape=matchMedia('(orientation:landscape)');
-  let pad,active=false,held=0,marks=[];
+  let pad,active=false,held=0,marks=[],remoteFrame=0;
   const show=value=>{
     if(active===value)return;
     active=value;
@@ -377,8 +377,16 @@ function capacityThumb({canvas,meta,running,unlock,pause,latch,clearClassic}){
     return {touch,thumb:active,gasAuto:!!(active&&data.state.kart&&pad.auto)};
   }
   function sample(mask){
-    if(!active||!pad?.enabled||!inRoom(meta()))return mask;
-    const value=pad.read()&255;
+    remoteFrame=0;
+    const data=meta(),state=data?.state;
+    const local=!!(active&&pad?.enabled&&inRoom(data));
+    const room=running()&&state&&data.seat!=null&&!document.hidden;
+    if(!local&&!room)return mask;
+    if(globalThis.crownControls?.blocked()){held=0;return 0}
+    const map=state.m===0&&state.map===1||state.m===1&&state.p?.[data.seat]?.out;
+    const remote=globalThis.crownControls?.read(map?'map':state.m===0?'title':state.m===1?(state.kart?'kart':'play'):state.m===3?'pause':'menu')||0;
+    remoteFrame=remote;
+    const value=((local?pad.read():0)|remote)&255;
     const edge=value&~held;
     held=value;
     if(edge){
@@ -398,13 +406,16 @@ function capacityThumb({canvas,meta,running,unlock,pause,latch,clearClassic}){
   window.addEventListener('orientationchange',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   landscape.addEventListener?.('change',()=>{if(!landscape.matches)reset()});
-  return {sync,sample,reset,dispose};
+  return {sync,sample,reset,dispose,remote:()=>remoteFrame};
 }
 function createBellwake(pin) {
   let active=null, moduleRequest=null;
   const shortcuts=new Set();
   let queuedAux=0,retryAux=null;
   let controller=null, preferred='', returning='', padInput;
+  window.addEventListener('cs-settings-open',()=>{if(active){resetPad();phone.reset();unlock()}});
+  const plate=bwNode('cs-plate');
+  const reveal=()=>{if(plate&&!plate.hidden)plate.hidden=true};
   const screen=bwNode('canvas'), oldRendering=screen.style.imageRendering, oldFit=screen.style.objectFit;
   const hasAudio=!!(window.AudioContext||window.webkitAudioContext);
   const muted=()=>!ve||!N||document.hidden;
@@ -414,6 +425,7 @@ function createBellwake(pin) {
     latch:()=>Ce,clearClassic:()=>Nn()});
   bwNode('bellwakeLoad').onclick=async()=>{
     if(M||b||te||Y||B||A||ne.active())return;
+    if(plate)plate.dataset.busy='true';
     bwNode('previewOnly').checked=true;
     await cr(async()=>{
       const url=new URL(pin.adapter,import.meta.url);
@@ -501,14 +513,14 @@ function createBellwake(pin) {
   function clear() {
     if (!active)return;
     const slot=active;
-    active=null;
+    active=null;reveal();
     document.body.classList.remove('bellwake-ready');
     controller=padInput=null;preferred=returning='';queuedAux=0;retryAux=null;shortcuts.clear();
     release(slot);
   }
   function fallback(slot,error) {
     if(active!==slot||slot.failed)return;
-    slot.failed=true;
+    slot.failed=true;reveal();
     release(slot);
     console.warn('Crownstomp HD unavailable. Using the Creator display.',error);
     Me();
@@ -566,7 +578,7 @@ function createBellwake(pin) {
               const dims=slot.displayFlags||{w:1920,h:1080};
               if(active===slot&&slot.latest.meta.seat===data.seat&&
                  data.image.width===dims.w&&data.image.height===dims.h){
-                fitMonitor(dims);Rn.drawImage(data.image,0,0);
+                fitMonitor(dims);Rn.drawImage(data.image,0,0);reveal();
               }
             }finally{data.image.close()}
             pending=false;send();
@@ -678,6 +690,7 @@ function createBellwake(pin) {
     const {meta}=slot.latest;
     const show=meta.seat===null&&slot.reel!==1440;
     slot.art.draw(show?{...meta.state,reel:slot.reel||0}:meta.state,meta.seat,{labels:'host',preview:meta.seat===null,...slot.displayFlags});
+    if(!slot.art.threaded)reveal();
     if(meta.seat===null)previewClock(slot);
   }
   function status() {
@@ -880,6 +893,7 @@ function createBellwake(pin) {
     }
     const prior=controller?.mask||0,wasLocker=controller?.locker;
     controller=padInput.read(onMap()?0:active.latest.meta.state.m,devices,preference,!!active.latest.meta.state.kart);
+    if(globalThis.crownControls?.blocked()){controller={...controller,mask:0,aux:0,bump:0,edge:0};padInput.pause();return [null,null]}
     if(!controller.device)return [null,null];
     // If auto-detect already found an idle spare pad when the old one
     // disconnected, still require release on the returning device.
@@ -916,7 +930,11 @@ function createBellwake(pin) {
     // edges merge. A held opposite direction cannot cancel an intentional peek.
     // Preserve the private locker command even if a held action would
     // otherwise turn 80 into a valid tap on a different map position.
-    if(index!==0)return mask;
+    if(index!==0||!active)return mask;
+    if(globalThis.crownControls?.blocked())return 0;
+    const remote=phone.remote();
+    if(onMap()&&(remote&240)===80)return 80;
+    if(inLevel()&&!active.latest.meta.state.kart&&(remote&252)===72)return (mask&~15)|72;
     const pulse=queuedAux;queuedAux=0;
     if(shortcuts.delete(80)||controller?.locker)return onMap()?80:mask&~80;
     if(!inLevel()){retryAux=null;shortcuts.delete(48);shortcuts.delete(16);return mask}

@@ -1,0 +1,27 @@
+.cp-controller {
+  width:100%;max-width:500px;box-sizing:border-box;margin-inline:auto;
+  color:#f8fafc;font:500 14px/1.4 system-ui,sans-serif;text-align:left;
+  --cp-navy:#101827;--cp-gold:#ffd466;--cp-mint:#6cf2cd;
+}
+.cp-controller [hidden]{display:none!important}
+.cp-controller *{box-sizing:border-box}
+.cp-controller .cp-dock{position:sticky;top:0;z-index:2;background:var(--cp-navy);padding:6px 0 8px}
+.cp-controller :is(button,select){font:inherit;color:inherit;border-radius:9px;border:1px solid #36465f;background:#19263b;box-shadow:none;min-height:40px;margin:0;padding:8px 11px;text-transform:none;letter-spacing:normal;touch-action:manipulation;cursor:pointer}
+.cp-controller .cp-device{width:100%;max-width:100%;text-overflow:ellipsis;font-size:16px}
+.cp-controller .cp-message{font-weight:650;color:var(--cp-gold);min-height:22px;margin:9px 0 7px;white-space:normal}
+.cp-controller .cp-toolbar{display:flex;gap:6px;flex-wrap:wrap}
+.cp-controller .cp-toolbar button{flex:1 1 auto;min-width:0;width:auto;font-weight:700}
+.cp-controller .cp-primary{background:var(--cp-mint);border-color:transparent;color:#071a1f}
+.cp-controller button:disabled{cursor:default;opacity:.5}
+.cp-controller :is(button,select):focus-visible{outline:2px solid var(--cp-gold);outline-offset:2px}
+.cp-controller button:not(:disabled):hover{border-color:var(--cp-mint)}
+.cp-controller .cp-live{font:650 13px/1.35 ui-monospace,monospace;color:var(--cp-mint);margin:9px 0 0;min-height:18px;max-height:36px;overflow:auto}
+.cp-controller .cp-hint{margin:0 0 11px;color:#bacbe0;font:inherit;font-size:13px}
+.cp-controller .cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cp-controller .cp-row{display:flex;align-items:flex-start;flex-direction:column;gap:3px;text-align:left;padding:8px 10px;min-height:54px;width:100%;white-space:normal;scroll-margin-block:155px 18px}
+.cp-controller .cp-label{font-weight:670;font-size:14px}
+.cp-controller .cp-tag{font:580 12px/1.35 ui-monospace,monospace;color:#b8cfe9}
+.cp-controller .cp-held{border-color:var(--cp-mint);background:#123b3c}
+.cp-controller .cp-held .cp-tag{color:var(--cp-mint)}
+.cp-controller .cp-listening{color:var(--cp-gold);border-color:var(--cp-gold);background:#352e1c}
+@media (max-width:430px){.cp-controller .cp-toolbar button{font-size:13px;padding:7px}.cp-controller .cp-label{font-size:13px}.cp-controller .cp-row{padding:7px}}

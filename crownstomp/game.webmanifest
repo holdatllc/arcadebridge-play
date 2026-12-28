@@ -1,0 +1,18 @@
+{
+  "id": "../crownstomp.html",
+  "start_url": "../crownstomp.html",
+  "scope": "../",
+  "name": "Crownstomp Guardians",
+  "short_name": "Crownstomp",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090d22",
+  "theme_color": "#0e1125",
+  "icons": [
+    {
+      "src": "app-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    }
+  ]
+}
